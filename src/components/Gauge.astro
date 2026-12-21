@@ -1,0 +1,26 @@
+---
+// src/components/Gauge.astro
+// One Lighthouse-style score ring. The ring fills once on page load.
+const { label, value } = Astro.props;
+const radius = 52;
+const circumference = 2 * Math.PI * radius;
+const offset = circumference * (1 - value / 100);
+---
+
+<li class="gauge">
+  <div class="gauge__ring">
+    <svg viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+      <circle class="gauge__track" cx="60" cy="60" r={radius}></circle>
+      <circle
+        class="gauge__value"
+        cx="60"
+        cy="60"
+        r={radius}
+        stroke-dasharray={circumference.toFixed(2)}
+        stroke-dashoffset={offset.toFixed(2)}
+      ></circle>
+    </svg>
+    <span class="gauge__number" aria-hidden="true">{value}</span>
+  </div>
+  <span class="gauge__label">{label}<span class="visually-hidden">: {value} out of 100</span></span>
+</li>

@@ -1,0 +1,225 @@
+// src/styles/partials/_hero.scss
+@use 'variables' as *;
+
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow-x: clip;
+  padding-block: clamp(3rem, 8vw, 6.5rem) $section-space;
+
+  // Graph paper behind the hero. It is strongest behind the score card
+  // and fades out toward the edges and the next section.
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 2rem 2rem;
+    background-position: center top;
+    mask-image: radial-gradient(ellipse 60% 75% at 75% 40%, #000 10%, transparent 75%);
+  }
+}
+
+.hero__grid {
+  display: grid;
+  gap: clamp(2.5rem, 6vw, 4.5rem);
+  align-items: center;
+
+  @media (min-width: $bp-lg) {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  }
+}
+
+.hero__role {
+  margin-bottom: 1.25rem;
+  color: var(--muted);
+  font-size: $step-1;
+  font-weight: 500;
+}
+
+.hero__intro {
+  max-width: $measure;
+  margin-top: 1.75rem;
+  color: var(--muted);
+  font-size: $step-1;
+  line-height: 1.55;
+}
+
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 2.25rem;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 3rem;
+  padding: 0 1.375rem;
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  font-size: $step--1;
+  font-weight: 600;
+  text-decoration: none;
+
+  &--primary {
+    background: var(--ink);
+    color: var(--bg);
+
+    &:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--bg);
+    }
+  }
+
+  &--secondary {
+    color: var(--ink);
+
+    &:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+  }
+}
+
+// Lighthouse-style report panel
+.report {
+  position: relative;
+  padding: clamp(1.5rem, 4vw, 2.25rem);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: $radius-panel;
+
+  // Soft green glow behind the score card.
+  &::before {
+    content: '';
+    position: absolute;
+    inset: -24% -20%;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(closest-side, var(--glow), transparent);
+  }
+}
+
+// Windows high contrast mode: drop the decoration.
+@media (forced-colors: active) {
+  .hero::before,
+  .report::before {
+    display: none;
+  }
+}
+
+.report__head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  padding-bottom: 1.25rem;
+  margin-bottom: 1.75rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.report__site {
+  font-size: $step-1;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+
+  a {
+    color: var(--ink);
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
+
+.report__meta {
+  color: var(--muted);
+  font-size: $step--1;
+}
+
+.report__scores {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.75rem 1rem;
+  list-style: none;
+
+  @media (min-width: 30rem) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  @media (min-width: $bp-lg) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.report__note {
+  margin-top: 1.75rem;
+  color: var(--muted);
+  font-size: $step--1;
+}
+
+.gauge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  text-align: center;
+}
+
+.gauge__ring {
+  position: relative;
+  width: 6.5rem;
+  height: 6.5rem;
+
+  svg {
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+  }
+}
+
+.gauge__track {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 7;
+}
+
+.gauge__value {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 7;
+  stroke-linecap: round;
+  animation: gauge-fill 1.4s cubic-bezier(0.2, 0.7, 0.2, 1) 0.2s both;
+}
+
+.gauge__number {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--accent);
+  font-size: 1.75rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+
+.gauge__label {
+  font-size: $step--1;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+@keyframes gauge-fill {
+  from {
+    stroke-dashoffset: 326.73;
+  }
+}

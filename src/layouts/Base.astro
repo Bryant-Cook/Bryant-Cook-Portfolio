@@ -1,0 +1,138 @@
+---
+// src/layouts/Base.astro
+import '../styles/main.scss';
+import { person } from '../data/site.js';
+
+const { title = `${person.name}, ${person.role}`, description = person.description } = Astro.props;
+const canonical = new URL(Astro.url.pathname, person.url).href;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: person.name,
+  jobTitle: person.role,
+  url: person.url,
+  address: { '@type': 'PostalAddress', addressLocality: 'Syracuse', addressRegion: 'NY', addressCountry: 'US' },
+  sameAs: [person.linkedin, person.github],
+};
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preload" href="/fonts/atkinson.woff2" as="font" type="font/woff2" crossorigin />
+    <meta name="theme-color" content="#f3f5f4" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta name="twitter:card" content="summary" />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  </head>
+  <body>
+    <script is:inline>
+      // Set the theme before first paint, so the page never flashes the wrong mode.
+      (function () {
+        var saved = null;
+        try { saved = localStorage.getItem('theme'); } catch (e) {}
+        if (saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.body.classList.add('dark-theme');
+        }
+        // Section heading rings wait to fill until they scroll into view.
+        if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          document.body.classList.add('rings-wait');
+        }
+      })();
+    </script>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <slot />
+    <script is:inline>
+      (function () {
+        var body = document.body;
+        var button = document.querySelector('.theme-toggle');
+        var header = document.querySelector('.site-header');
+        var meta = document.querySelector('meta[name="theme-color"]');
+        function sync() {
+          var dark = body.classList.contains('dark-theme');
+          button.setAttribute('aria-pressed', String(dark));
+          meta.setAttribute('content', dark ? '#0f1317' : '#f3f5f4');
+        }
+        button.addEventListener('click', function () {
+          body.classList.toggle('dark-theme');
+          try { localStorage.setItem('theme', body.classList.contains('dark-theme') ? 'dark' : 'light'); } catch (e) {}
+          sync();
+        });
+        sync();
+        // Fill each section heading's ring when the heading scrolls into view.
+        var titles = document.querySelectorAll('.section-title');
+        if (document.body.classList.contains('rings-wait')) {
+          var rio = new IntersectionObserver(function (entries) {
+            entries.forEach(function (e) {
+              if (!e.isIntersecting) return;
+              e.target.classList.add('is-in');
+              rio.unobserve(e.target);
+            });
+          }, { rootMargin: '0px 0px -10% 0px' });
+          titles.forEach(function (t) { rio.observe(t); });
+        }
+        // Draw the focus bars in when their list scrolls into view.
+        var reveal = document.querySelector('[data-reveal]');
+        if (reveal && 'IntersectionObserver' in window) {
+          reveal.classList.add('is-waiting');
+          var io = new IntersectionObserver(function (entries) {
+            if (!entries[0].isIntersecting) return;
+            reveal.classList.add('is-shown');
+            reveal.classList.remove('is-waiting');
+            io.disconnect();
+          }, { threshold: 0.25 });
+          io.observe(reveal);
+        }
+        // Mark the nav link for the section on screen. A section counts once its
+        // top passes 35% of the way down the window. About and Contact share a
+        // row at the end of the page, so Contact takes over at the very bottom.
+        var nav = document.querySelector('.site-nav');
+        var navLinks = nav.querySelectorAll('.site-nav__link');
+        var spyIds = ['work', 'experience', 'about'];
+        var spyHold = 0;
+        function setCurrent(id) {
+          if (nav.dataset.current === id) return;
+          nav.dataset.current = id;
+          navLinks.forEach(function (a) {
+            if (a.getAttribute('href') === '#' + id) a.setAttribute('aria-current', 'location');
+            else a.removeAttribute('aria-current');
+          });
+        }
+        function spy() {
+          if (Date.now() < spyHold) return;
+          var line = window.innerHeight * 0.35;
+          var id = '';
+          spyIds.forEach(function (s) {
+            var el = document.getElementById(s);
+            if (el && el.getBoundingClientRect().top <= line) id = s;
+          });
+          if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) id = 'contact';
+          setCurrent(id);
+        }
+        // A clicked link stays current while the page scrolls to it.
+        navLinks.forEach(function (a) {
+          a.addEventListener('click', function () {
+            setCurrent(a.getAttribute('href').slice(1));
+            spyHold = Date.now() + 1000;
+          });
+        });
+        function onScroll() {
+          header.classList.toggle('is-scrolled', window.scrollY > 8);
+          spy();
+        }
+        window.addEventListener('scroll', onScroll, { passive: true });
+        onScroll();
+      })();
+    </script>
+  </body>
+</html>

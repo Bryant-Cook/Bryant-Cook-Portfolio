@@ -1,0 +1,20 @@
+// wrangler.jsonc
+// Deploys dist/ as static assets on Cloudflare Workers. Run `npm run deploy`.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "bryantcook",
+  "compatibility_date": "2026-12-01",
+  // Public and open to search engines since 2026-12-20. Cloudflare redirect
+  // rules send www.bryantcook.com and bryantcookdesign.com to the bare domain.
+  "assets": {
+    "directory": "./dist",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "none"
+  },
+  "routes": [
+    { "pattern": "bryantcook.com", "custom_domain": true },
+    { "pattern": "www.bryantcook.com", "custom_domain": true }
+  ],
+  "workers_dev": false,
+  "preview_urls": false
+}

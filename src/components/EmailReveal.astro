@@ -1,0 +1,41 @@
+---
+// src/components/EmailReveal.astro
+// Keeps the email address out of the HTML. The address is stored reversed in
+// two data attributes, and a script in Base.astro puts it together only after
+// a person clicks the button. Pass reveal to show it on load (PDF only).
+import { person, resume } from '../data/site.js';
+
+const { reveal = false } = Astro.props;
+const [user, domain] = person.email.split('@');
+const flip = (text) => [...text].reverse().join('');
+---
+
+<span class="email-reveal" data-u={flip(user)} data-d={flip(domain)} data-auto={reveal ? 'true' : undefined}>
+  <button class="email-reveal__button" type="button" hidden>Show email address</button>
+  <noscript>
+    <span class="email-reveal__fallback">Turn on JavaScript to see my email, or use the email in my <a href={resume.file}>resume</a>.</span>
+  </noscript>
+</span>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.email-reveal').forEach((wrap) => {
+    const button = wrap.querySelector<HTMLButtonElement>('.email-reveal__button');
+    if (!button) return;
+    const unflip = (text = '') => [...text].reverse().join('');
+    const show = (moveFocus: boolean) => {
+      const address = `${unflip(wrap.dataset.u)}@${unflip(wrap.dataset.d)}`;
+      const link = document.createElement('a');
+      link.href = `mailto:${address}`;
+      link.textContent = address;
+      link.className = 'email-reveal__link';
+      button.replaceWith(link);
+      if (moveFocus) link.focus();
+    };
+    if (wrap.dataset.auto === 'true') {
+      show(false);
+      return;
+    }
+    button.hidden = false;
+    button.addEventListener('click', () => show(true));
+  });
+</script>

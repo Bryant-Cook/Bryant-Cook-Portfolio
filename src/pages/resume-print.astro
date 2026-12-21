@@ -1,0 +1,108 @@
+---
+// src/pages/resume-print.astro
+// Source page for the resume PDF. `npm run resume` prints it to
+// public/Bryant-Cook-Resume.pdf, and `npm run build` removes it from dist/.
+import '../styles/resume.scss';
+import EmailReveal from '../components/EmailReveal.astro';
+import { person, resume, skills, education } from '../data/site.js';
+
+const site = person.url.replace('https://', '');
+const linkedin = person.linkedin.replace('https://www.', '').replace(/\/$/, '');
+const github = person.github.replace('https://', '').toLowerCase();
+// The site spells out (SFCC) and (SFMC); the one-page resume leaves them off to fit.
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>{person.name} Resume</title>
+  </head>
+  <body class="resume">
+    <header class="resume__header">
+      <h1>{person.name}</h1>
+      <p class="resume__role">{person.role}</p>
+      <ul class="resume__contact">
+        <li>{person.location}</li>
+        <li><EmailReveal reveal /></li>
+        <li><a href={person.url}>{site}</a></li>
+        <li><a href={person.linkedin}>{linkedin}</a></li>
+        <li><a href={person.github}>{github}</a></li>
+      </ul>
+    </header>
+
+    <main>
+      <section aria-labelledby="summary-title">
+        <h2 id="summary-title">Summary</h2>
+        <p>{resume.summary}</p>
+      </section>
+
+      <section aria-labelledby="experience-title">
+        <h2 id="experience-title">Experience</h2>
+        {
+          resume.jobs.map((job) => (
+            <article class="resume-job">
+              <div class="resume-job__head">
+                <h3>{job.org}</h3>
+                <span>{job.place}</span>
+              </div>
+              <ul class="resume-job__roles">
+                {job.roles.map((role) => (
+                  <li>
+                    <span class="resume-job__title">{role.title}</span>
+                    <span>{role.years}</span>
+                  </li>
+                ))}
+              </ul>
+              {job.points.length > 0 && (
+                <ul class="resume-job__points">
+                  {job.points.map((point) => <li>{point}</li>)}
+                </ul>
+              )}
+            </article>
+          ))
+        }
+      </section>
+
+      <section aria-labelledby="projects-title">
+        <h2 id="projects-title">Projects</h2>
+        {
+          resume.projects.map((project) => (
+            <article class="resume-job resume-job--project">
+              <div class="resume-job__head">
+                <h3>{project.name}</h3>
+                {project.url && (
+                  <a href={project.url}>{project.url.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, '')}</a>
+                )}
+              </div>
+              <ul class="resume-job__points">
+                {project.points.map((point) => <li>{point}</li>)}
+              </ul>
+            </article>
+          ))
+        }
+      </section>
+
+      <section aria-labelledby="skills-title">
+        <h2 id="skills-title">Skills</h2>
+        <dl class="resume-skills">
+          {
+            skills.map((group) => (
+              <div>
+                <dt>{group.group}</dt>
+                <dd>{group.items.map((item) => item.replace(/ \((SFCC|SFMC)\)$/, '')).join(', ')}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </section>
+
+      <section aria-labelledby="education-title">
+        <h2 id="education-title">Education</h2>
+        <p><strong>{education.school}</strong>, {education.degree}, {education.year}</p>
+      </section>
+    </main>
+  </body>
+</html>

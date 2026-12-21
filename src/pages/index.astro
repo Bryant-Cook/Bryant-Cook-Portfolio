@@ -1,0 +1,218 @@
+---
+// src/pages/index.astro
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Gauge from '../components/Gauge.astro';
+import EmailReveal from '../components/EmailReveal.astro';
+import { person, report, focus, work, otherWork, experience, education, skills, resume } from '../data/site.js';
+---
+
+<Base>
+  <Header />
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="container hero__grid">
+        <div>
+          <p class="hero__role">{person.role}, {person.location}</p>
+          <h1 id="hero-title">I build front&nbsp;ends that score 100 and work for everyone.</h1>
+          <p class="hero__intro">
+            By day, I work on Lee and Wrangler for Kontoor Brands, in many countries and languages, in Salesforce
+            Commerce Cloud and Marketing Cloud. After hours, I write every layer of The EPIC Storm, from the
+            WordPress theme to the automation behind its YouTube channel.
+          </p>
+          <div class="hero__actions">
+            <a class="button button--primary" href="#work">See my work</a>
+            <a class="button button--secondary" href={resume.file} download>Download resume (PDF)</a>
+          </div>
+        </div>
+
+        <aside class="report" aria-labelledby="report-title">
+          <div class="report__head">
+            <h2 class="report__site" id="report-title">
+              <a href={report.url} target="_blank" rel="noopener">{report.site}<span class="visually-hidden"> (opens in a new tab)</span></a>
+            </h2>
+            <p class="report__meta">Lighthouse, {report.device.toLowerCase()}, {report.measured}</p>
+          </div>
+          <ul class="report__scores">
+            {report.scores.map((score) => <Gauge label={score.label} value={score.value} />)}
+          </ul>
+          <p class="report__note">{report.about} {report.mobile} It is a WordPress and WooCommerce store that I designed and built by myself.</p>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="focus-title">
+      <div class="container">
+        <div class="section__head">
+          <h2 class="section-title" id="focus-title">What I work on</h2>
+          <p class="section__lede">I started as a designer and became a developer. Now I spend my time where design and code meet.</p>
+        </div>
+        <ul class="focus-list" data-reveal>
+          {
+            focus.map((item) => (
+              <li class="focus-item">
+                <h3>{item.title}</h3>
+                <p>{item.text}</p>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" id="work" aria-labelledby="work-title">
+      <div class="container">
+        <div class="section__head">
+          <h2 class="section-title" id="work-title">Selected work</h2>
+        </div>
+        <ul class="case-list">
+          {
+            work.map((item) => (
+              <li>
+                <article class="case" aria-labelledby={`case-${item.id}`}>
+                  
+                  <div class="case__body">
+                    <h3 id={`case-${item.id}`}>{item.title}</h3>
+                    <p class="case__summary">{item.summary}</p>
+                    <ul class="case__points">
+                      {item.points.map((point) => <li>{point}</li>)}
+                    </ul>
+                    {item.links.length > 0 && (
+                      <ul class="case__links">
+                        {item.links.map((link) => (
+                          <li>
+                            <a href={link.href} target="_blank" rel="noopener">Visit {link.label}<span class="visually-hidden"> (opens in a new tab)</span></a>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                  <dl class="case__meta">
+                    <div>
+                      <dt>Company</dt>
+                      <dd>{item.org}</dd>
+                    </div>
+                    <div>
+                      <dt>Role</dt>
+                      <dd>{item.role}</dd>
+                    </div>
+                    <div>
+                      <dt>Years</dt>
+                      <dd>{item.years}</dd>
+                    </div>
+                    <div>
+                      <dt>Stack</dt>
+                      <dd>
+                        <ul class="tag-list">
+                          {item.stack.map((tech) => <li>{tech}</li>)}
+                        </ul>
+                      </dd>
+                    </div>
+                  </dl>
+                </article>
+              </li>
+            ))
+          }
+        </ul>
+
+        <div class="other">
+          <h3>Other things I built</h3>
+          <ul class="other-list">
+            {
+              otherWork.map((item) => (
+                <li>
+                  {item.href ? (
+                    <a class="other-list__title" href={item.href} target="_blank" rel="noopener">{item.title}<span class="visually-hidden"> (opens in a new tab)</span></a>
+                  ) : (
+                    <span class="other-list__title">{item.title}</span>
+                  )}
+                  <p>{item.text}</p>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="experience" aria-labelledby="experience-title">
+      <div class="container">
+        <div class="section__head">
+          <h2 class="section-title" id="experience-title">Experience</h2>
+        </div>
+        <ol class="timeline">
+          {
+            experience.map((job) => (
+              <li class="timeline__item">
+                <div>
+                  <h3>{job.org}</h3>
+                  <p class="timeline__place">{job.place}</p>
+                </div>
+                <div>
+                  <ul class="timeline__roles">
+                    {job.roles.map((role) => (
+                      <li>
+                        {role.title} <span>{role.years}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <p class="timeline__text">{job.text}</p>
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+        <p class="education"><strong>{education.school}</strong>, {education.degree}, {education.year}</p>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="skills-title">
+      <div class="container">
+        <div class="section__head">
+          <h2 class="section-title" id="skills-title">Tools I use</h2>
+        </div>
+        <div class="skills">
+          {
+            skills.map((group) => (
+              <div>
+                <h3>{group.group}</h3>
+                <ul>
+                  {group.items.map((skill) => <li>{skill}</li>)}
+                </ul>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--closing" aria-label="About and contact">
+      <div class="container closing">
+        <div id="about">
+          <h2 class="section-title">About me</h2>
+          <p>
+            I live in Syracuse, NY. I root for the Mets, play competitive Magic: The Gathering, and make videos about
+            it three times a week. I turn diet soda into code.
+          </p>
+        </div>
+        <div id="contact">
+          <h2 class="section-title">Contact</h2>
+          <p>Email is the fastest way to reach me.</p>
+          <ul class="contact-list">
+            <li><EmailReveal /></li>
+            <li><a href={person.linkedin} target="_blank" rel="noopener">LinkedIn<span class="visually-hidden"> (opens in a new tab)</span></a></li>
+            <li><a href={person.github} target="_blank" rel="noopener">GitHub<span class="visually-hidden"> (opens in a new tab)</span></a></li>
+            <li><a href={resume.file} download>Resume (PDF)</a></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <p>&copy; {new Date().getFullYear()} {person.name}</p>
+      <p>This page weighs under 60 KB and scores 100 in all four Lighthouse categories on mobile.</p>
+    </div>
+  </footer>
+</Base>

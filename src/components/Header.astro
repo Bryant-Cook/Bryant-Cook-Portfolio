@@ -1,0 +1,37 @@
+---
+// src/components/Header.astro
+import { person } from '../data/site.js';
+
+const nav = [
+  { id: 'work', label: 'Work' },
+  { id: 'experience', label: 'Experience' },
+  { id: 'about', label: 'About' },
+  { id: 'contact', label: 'Contact' },
+];
+---
+
+<header class="site-header">
+  <div class="container site-header__inner">
+    <a class="site-header__name" href="/">{person.name}</a>
+    <nav class="site-nav" aria-label="Main">
+      <ul class="site-nav__list">
+        {nav.map((item) => <li><a class={`site-nav__link site-nav__link--${item.id}`} href={`#${item.id}`}>{item.label}</a></li>)}
+      </ul>
+      {/* One bar that slides under the link for the section on screen. Decorative: the link also gets aria-current. */}
+      <span class="site-nav__indicator" aria-hidden="true"></span>
+    </nav>
+    <button class="theme-toggle" type="button" aria-pressed="false">
+      <span class="visually-hidden">Dark mode</span>
+      <svg class="theme-toggle__ring" viewBox="0 0 44 44" aria-hidden="true" focusable="false">
+        <circle cx="22" cy="22" r="21" pathLength="100"></circle>
+      </svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+        <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path>
+      </svg>
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+        <circle cx="12" cy="12" r="4"></circle>
+        <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path>
+      </svg>
+    </button>
+  </div>
+</header>
