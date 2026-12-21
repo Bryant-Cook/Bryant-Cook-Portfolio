@@ -142,11 +142,11 @@ export const otherWork = [
     href: 'https://www.huffmanlawpc.com/',
   },
   {
-    title: 'TES YouTube Companion',
+    title: 'YouTube Companion App',
     text: 'A Vue dashboard and a Chrome extension that check video descriptions against SEO rules before they go live.',
   },
   {
-    title: 'TES Auto Mod',
+    title: 'Discord Auto-Moderator',
     text: 'A Discord bot that stops spam on my community server with honeypot channels and member reports.',
   },
   {
