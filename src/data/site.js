@@ -142,8 +142,8 @@ export const otherWork = [
     href: 'https://www.huffmanlawpc.com/',
   },
   {
-    title: 'YouTube Companion App',
-    text: 'A Vue dashboard and a Chrome extension that check video descriptions against SEO rules before they go live.',
+    title: 'YouTube Channel Manager',
+    text: 'A Vue dashboard and a Chrome extension for my channel. It bulk-edits video descriptions with backups for one-click undo, pins and answers comments, and checks SEO rules in YouTube Studio.',
   },
   {
     title: 'Discord Auto-Moderator',
