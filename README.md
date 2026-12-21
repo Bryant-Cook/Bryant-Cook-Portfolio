@@ -1,5 +1,9 @@
 # bryantcook.com
 
+[![Checks](https://github.com/Bryant-Cook/Bryant-Cook-Portfolio/actions/workflows/checks.yml/badge.svg)](https://github.com/Bryant-Cook/Bryant-Cook-Portfolio/actions/workflows/checks.yml)
+
+![The bryantcook.com home page](docs/screenshot.png)
+
 The portfolio site for Bryant Cook. It is a static Astro site.
 
 ## Edit the content
